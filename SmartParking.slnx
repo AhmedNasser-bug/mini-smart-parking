@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Business/">
+    <Project Path="src/Business/SmartParking.Api/SmartParking.Api.csproj" />
+    <Project Path="src/Business/SmartParking.Business/SmartParking.Business.csproj" />
+  </Folder>
+  <Folder Name="/src/Data/">
+    <Project Path="src/Data/SmartParking.Data/SmartParking.Data.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/">
+    <Project Path="src/Presentation/SmartParking.ApiClient/SmartParking.ApiClient.csproj" />
+    <Project Path="src/Presentation/SmartParking.Maui/SmartParking.Maui.csproj" />
+    <Project Path="src/Presentation/SmartParking.UI/SmartParking.UI.csproj" />
+    <Project Path="src/Presentation/SmartParking.Web/SmartParking.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/SmartParking.Contracts/SmartParking.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SmartParking.Api.Tests/SmartParking.Api.Tests.csproj" />
+    <Project Path="tests/SmartParking.ArchitectureTests/SmartParking.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

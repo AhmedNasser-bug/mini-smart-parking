@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "SmartParking.slnx",
+    "projects": [
+      "src/Shared/SmartParking.Contracts/SmartParking.Contracts.csproj",
+      "src/Data/SmartParking.Data/SmartParking.Data.csproj",
+      "src/Business/SmartParking.Business/SmartParking.Business.csproj",
+      "src/Business/SmartParking.Api/SmartParking.Api.csproj",
+      "src/Presentation/SmartParking.ApiClient/SmartParking.ApiClient.csproj",
+      "src/Presentation/SmartParking.UI/SmartParking.UI.csproj",
+      "src/Presentation/SmartParking.Web/SmartParking.Web.csproj",
+      "tests/SmartParking.Api.Tests/SmartParking.Api.Tests.csproj",
+      "tests/SmartParking.ArchitectureTests/SmartParking.ArchitectureTests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+TestResults/
+coverage*/
+*.trx
+*.coverage
+
+# MAUI / Mobile artifacts
+*.apk
+*.aab
+*.ipa
+*.msix
+*.appx
+*.pfx
+*.keystore
+*.jks
+AppPackages/
+BundleArtifacts/
+
+# Secrets & local env
+.env
+.env.local
+appsettings.Local.json
+
+# OS noise
+.DS_Store
+Thumbs.db
+Desktop.ini

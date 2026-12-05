@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tier 2: Business logic (services and rules). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Data\SmartParking.Data\SmartParking.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\SmartParking.Contracts\SmartParking.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+# Mini Smart Parking: three containers, one per tier.
+#   cp .env.example .env
+#   docker compose up -d --build
+#   Web app → http://localhost:8080   API docs → http://localhost:5080/scalar
+
+name: smartparking
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Business/SmartParking.Api/Dockerfile
+    image: smartparking-api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Parking: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      Database__AutoMigrate: "true"
+      JWT__Key: ${JWT__Key:-}
+      JWT__Issuer: ${JWT__Issuer:-SmartParking.Api}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: src/Presentation/SmartParking.Web/Dockerfile
+    image: smartparking-web
+    restart: unless-stopped
+    environment:
+      Api__BaseUrl: http://api:8080/
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+networks:
+  default:
+    name: parking-net
+
+volumes:
+  pgdata:

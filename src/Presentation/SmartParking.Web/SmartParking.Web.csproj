@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Tier 1: Blazor Web App head (runs in Docker). Hosts the shared SmartParking.UI. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartParking.UI\SmartParking.UI.csproj" />
+    <ProjectReference Include="..\SmartParking.ApiClient\SmartParking.ApiClient.csproj" />
+  </ItemGroup>
+
+</Project>

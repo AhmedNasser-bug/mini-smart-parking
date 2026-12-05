@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Tier 2: HTTP API host (endpoints, auth, OpenAPI). Talks to Business only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartParking.Business\SmartParking.Business.csproj" />
+    <ProjectReference Include="..\..\Shared\SmartParking.Contracts\SmartParking.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

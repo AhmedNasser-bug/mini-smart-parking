@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Smart Parking Management System — Project Documentation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, system-ui, sans-serif',
+      themeVariables: {
+        primaryColor: '#e0f2fe',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#0284c7',
+        lineColor: '#475569',
+        secondaryColor: '#f0fdf4',
+        tertiaryColor: '#f8fafc',
+        fontSize: '13px'
+      }
+    });
+  </script>
+
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --line: #e2e8f0;
+      --surface: #f8fafc;
+      --paper: #ffffff;
+      --canvas: #eef2f6;
+      --brand: #0284c7;
+      --brand-dark: #0c4a6e;
+      --brand-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Screen toolbar (hidden on print) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 24px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .toolbar-left span.pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #0284c7;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-print:hover { background: #0369a1; }
+
+    /* Report sheet */
+    .sheet {
+      max-width: 900px;
+      margin: 28px auto 48px;
+      background: var(--paper);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Cover header */
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 62%, #0369a1 100%);
+      color: #f8fafc;
+      padding: 40px 44px 34px;
+      position: relative;
+    }
+    .cover-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+    .cover h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .cover p.subtitle {
+      margin: 0 0 22px;
+      max-width: 680px;
+      color: #cbd5e1;
+      font-size: 14.5px;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .meta-item small {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #94a3b8;
+    }
+    .meta-item strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Body */
+    .body {
+      padding: 34px 44px 44px;
+    }
+
+    section {
+      margin-bottom: 30px;
+    }
+    section:last-child { margin-bottom: 0; }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid var(--line);
+    }
+    h2 .num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 700;
+      flex: none;
+    }
+    h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin: 16px 0 8px;
+    }
+
+    p { margin: 0 0 10px; color: var(--muted); }
+    p strong { color: var(--ink); }
+
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.2px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: var(--brand-dark);
+    }
+
+    /* Cards & grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      break-inside: avoid;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .card-title svg {
+      width: 16px;
+      height: 16px;
+      color: var(--brand);
+      flex: none;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Concept preview */
+    .lot-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: var(--surface);
+      margin-top: 12px;
+      break-inside: avoid;
+    }
+    .lot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .lot-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .slot {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      border: 1px dashed transparent;
+    }
+    .slot.avail {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: #86efac;
+    }
+    .slot.occ {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border-color: #fca5a5;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .dot.avail { background: var(--ok); }
+    .dot.occ { background: var(--bad); }
+
+    /* Diagrams */
+    .diagram-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 14px 10px;
+      background: #ffffff;
+      margin: 12px 0;
+      break-inside: avoid;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 11.5px;
+      color: var(--subtle);
+      margin-top: 6px;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+      break-inside: avoid;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td { color: var(--muted); }
+    td strong { color: var(--ink); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.done { background: var(--ok-soft); color: var(--ok); }
+    .badge.planned { background: var(--brand-soft); color: var(--brand-dark); }
+    .badge.open { background: var(--amber-soft); color: var(--amber); }
+
+    /* Rules list */
+    .rules {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .rules li { margin-bottom: 5px; }
+    .rules li strong { color: var(--ink); }
+
+    /* Code block */
+    pre:not(.mermaid) {
+      margin: 10px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+    .mermaid {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+    }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 44px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--subtle);
+      background: var(--surface);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .cover, .body, .footer { padding-left: 20px; padding-right: 20px; }
+      .meta-strip, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .lot-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Clean print / PDF output */
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff;
+        font-size: 11pt;
+      }
+      .toolbar { display: none !important; }
+      .sheet {
+        max-width: none;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .cover { padding: 24px 28px 20px; }
+      .body { padding: 20px 28px 24px; }
+      .footer { padding: 12px 28px; }
+      section { margin-bottom: 18px; }
+      h2 { break-after: avoid; }
+      .page-break { break-before: page; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <i data-lucide="car-front" style="width:18px;height:18px;color:#38bdf8;"></i>
+      <span>Mini Smart Parking — Project Documentation</span>
+      <span class="pill">Phase 0 · Foundation</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">
+      <i data-lucide="printer" style="width:15px;height:15px;"></i>
+      Print / Save PDF
+    </button>
+  </div>
+
+  <article class="sheet">
+    <!-- Cover Header -->
+    <header class="cover">
+      <div class="cover-kicker">
+        <i data-lucide="layers" style="width:14px;height:14px;"></i>
+        Course Project · Technical Documentation
+      </div>
+      <h1>Mini Smart Parking Management System</h1>
+      <p class="subtitle">
+        A cross-platform, three-tier .NET 10 application for viewing, reserving, and releasing parking slots —
+        delivered as both a containerized full-stack web application (Docker Compose) and a native .NET MAUI Blazor Hybrid app.
+      </p>
+      <div class="meta-strip">
+        <div class="meta-item">
+          <small>Team Lead</small>
+          <strong>Ahmed Nasser</strong>
+        </div>
+        <div class="meta-item">
+          <small>Student ID</small>
+          <strong>202304446</strong>
+        </div>
+        <div class="meta-item">
+          <small>Stack</small>
+          <strong>.NET 10 · MAUI · PostgreSQL</strong>
+        </div>
+        <div class="meta-item">
+          <small>Status</small>
+          <strong>Phase 0 (Foundation)</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <!-- 1. Overview & Concept -->
+      <section>
+        <h2><span class="num">1</span>Project Overview &amp; Core Concept</h2>
+        <p>
+          The <strong>Mini Smart Parking Management System</strong> lets drivers inspect real-time parking slot availability,
+          reserve an open slot, and release it upon departure. The backend automatically tracks slot state transitions and
+          enforces concurrency safety so two users can never book the same space.
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title"><i data-lucide="layout-grid"></i>View Slots</div>
+            <p>Browse parking zones (A1–A6, B1–B6) with instant <strong>Available</strong> / <strong>Occupied</strong> status.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><i data-lucide="bookmark-check"></i>Reserve</div>
+            <p>Reserve any available slot; status transitions atomically to <strong>Occupied</strong>.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><i data-lucide="log-out"></i>Release</div>
+            <p>Release your active slot when leaving; status returns to <strong>Available</strong> for the next driver.</p>
+          </div>
+        </div>
+
+        <div class="lot-card">
+          <div class="lot-head">
+            <span>Seeded Lot Layout (12 Demo Slots · Zones A &amp; B)</span>
+            <span class="legend">
+              <span><i class="dot avail"></i>Available</span>
+              <span><i class="dot occ"></i>Occupied</span>
+            </span>
+          </div>
+          <div class="lot-grid">
+            <div class="slot avail">A1</div>
+            <div class="slot occ">A2</div>
+            <div class="slot avail">A3</div>
+            <div class="slot avail">A4</div>
+            <div class="slot occ">A5</div>
+            <div class="slot avail">A6</div>
+            <div class="slot avail">B1</div>
+            <div class="slot avail">B2</div>
+            <div class="slot occ">B3</div>
+            <div class="slot avail">B4</div>
+            <div class="slot avail">B5</div>
+            <div class="slot avail">B6</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Three-Tier Architecture -->
+      <section>
+        <h2><span class="num">2</span>Three-Tier Architecture</h2>
+        <p>
+          The solution separates <strong>Presentation</strong>, <strong>Business / API</strong>, and <strong>Data</strong>
+          into isolated projects. A single Razor Class Library (<code>SmartParking.UI</code>) powers both the Dockerized
+          Blazor Web App and the native .NET MAUI app, while automated tests in <code>SmartParking.ArchitectureTests</code>
+          prevent invalid cross-tier references.
+        </p>
+
+        <div class="diagram-box">
+          <pre class="mermaid">
+flowchart LR
+    subgraph P["Tier 1 · Presentation"]
+        MAUI["SmartParking.Maui<br/>(Android / Win / iOS / Mac)"]
+        WEB["SmartParking.Web<br/>(Blazor Web · Docker)"]
+        UI["SmartParking.UI<br/>(Shared Razor UI)"]
+        CL["SmartParking.ApiClient<br/>(Typed HttpClient)"]
+        MAUI --> UI
+        WEB --> UI
+        UI --> CL
+    end
+    subgraph B["Tier 2 · Business / API"]
+        API["SmartParking.Api<br/>(ASP.NET Core + OpenAPI)"]
+        BL["SmartParking.Business<br/>(Services & Rules)"]
+        API --> BL
+    end
+    subgraph D["Tier 3 · Data"]
+        DAL["SmartParking.Data<br/>(EF Core + Npgsql)"]
+        PG[("PostgreSQL 17")]
+        DAL --> PG
+    end
+    CT["SmartParking.Contracts<br/>(Shared DTOs)"]
+    CL -- "HTTP / JSON" --> API
+    BL --> DAL
+    CL -.-> CT
+    API -.-> CT
+          </pre>
+          <div class="diagram-caption">Figure 1 — Three-tier project architecture and strict dependency flow.</div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Projects</th>
+              <th>Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 · Presentation</strong></td>
+              <td><code>SmartParking.UI</code>, <code>Web</code>, <code>Maui</code>, <code>ApiClient</code></td>
+              <td>Cross-platform user interface and typed HTTP communication with the backend. Never touches the database.</td>
+            </tr>
+            <tr>
+              <td><strong>2 · Business / API</strong></td>
+              <td><code>SmartParking.Api</code>, <code>SmartParking.Business</code></td>
+              <td>REST endpoints, authentication (JWT), OpenAPI/Scalar docs, and domain rules.</td>
+            </tr>
+            <tr>
+              <td><strong>3 · Data</strong></td>
+              <td><code>SmartParking.Data</code> + PostgreSQL 17</td>
+              <td>EF Core <code>ParkingDbContext</code>, entities, migrations, seed data, and uniqueness constraints.</td>
+            </tr>
+            <tr>
+              <td><strong>Shared</strong></td>
+              <td><code>SmartParking.Contracts</code></td>
+              <td>Zero-dependency DTO records and enums shared across the HTTP boundary.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. Data Model & Business Rules -->
+      <section class="page-break">
+        <h2><span class="num">3</span>Database Design &amp; Business Rules</h2>
+        <p>
+          PostgreSQL stores three core tables: <code>users</code>, <code>parking_slots</code>, and <code>reservations</code>.
+          Integrity is enforced in both the business layer and the database via optimistic concurrency (<code>xmin</code>)
+          and partial unique indexes on active reservations.
+        </p>
+
+        <div class="grid-2">
+          <div class="diagram-box">
+            <pre class="mermaid">
+erDiagram
+    USERS ||--o{ RESERVATIONS : makes
+    PARKING_SLOTS ||--o{ RESERVATIONS : holds
+    USERS {
+        int Id PK
+        string FullName
+        string Email UK
+        string PasswordHash
+        string Role
+        datetime CreatedAtUtc
+    }
+    PARKING_SLOTS {
+        int Id PK
+        string Code UK
+        string Zone
+        string Status
+        uint Version "xmin token"
+    }
+    RESERVATIONS {
+        int Id PK
+        int UserId FK
+        int SlotId FK
+        datetime ReservedAtUtc
+        datetime ReleasedAtUtc
+    }
+            </pre>
+            <div class="diagram-caption">Figure 2 — Entity-Relationship Diagram (PostgreSQL).</div>
+          </div>
+
+          <div class="diagram-box">
+            <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Available
+    Available --> Occupied : Reserve (Driver)
+    Occupied --> Available : Release (Owner / Admin)
+            </pre>
+            <div class="diagram-caption">Figure 3 — Parking slot status lifecycle.</div>
+            <div style="text-align:left; margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <strong style="font-size:12.5px;">Canonical Business Rules</strong>
+              <ol class="rules" style="font-size:12.5px;">
+                <li>Only <strong>Available</strong> slots can be reserved.</li>
+                <li>Each user may hold <strong>at most one</strong> active reservation.</li>
+                <li>Only the reserving user (or an <strong>Admin</strong>) can release a slot.</li>
+                <li>Reserve/release runs transactionally with optimistic concurrency.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Docker Deployment -->
+      <section>
+        <h2><span class="num">4</span>Containerization &amp; Docker Compose</h2>
+        <p>
+          Each server-side tier runs in its own container on a dedicated bridge network (<code>parking-net</code>).
+          Both .NET images use multi-stage builds (<code>sdk:10.0</code> → <code>aspnet:10.0</code>), run as non-root
+          <code>USER app</code>, and declare healthchecks so services start in order: <code>db</code> → <code>api</code> → <code>web</code>.
+        </p>
+
+        <div class="diagram-box">
+          <div class="mermaid">
+flowchart LR
+    U(("Browser")) -->|":8080"| W
+    M(("MAUI App")) -->|":5080"| A
+    subgraph DC["docker compose · network: parking-net"]
+        W["web<br/>SmartParking.Web"] -->|"internal :8080"| A["api<br/>SmartParking.Api"]
+        A -->|"5432"| DB[("db<br/>postgres:17-alpine")]
+        DB --- V[["volume: pgdata"]]
+    end
+          </div>
+          <div class="diagram-caption">Figure 4 — Multi-container Docker Compose topology.</div>
+        </div>
+
+        <pre>cp .env.example .env
+docker compose up -d --build
+
+# Web UI:      http://localhost:8080
+# API Health:  http://localhost:5080/health
+# Scalar Docs: http://localhost:5080/scalar</pre>
+      </section>
+
+      <!-- 5. API & Roadmap -->
+      <section>
+        <h2><span class="num">5</span>API Endpoints &amp; Delivery Roadmap</h2>
+
+        <h3>API Surface</h3>
+        <table>
+          <thead>
+            <tr><th>Endpoint</th><th>Purpose</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET /health</code></td><td>Reports API and PostgreSQL connectivity</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>GET /scalar</code></td><td>Interactive OpenAPI reference UI</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>POST /api/auth/register</code></td><td>Create a driver account</td><td><span class="badge planned">Phase 1</span></td></tr>
+            <tr><td><code>POST /api/auth/login</code></td><td>Authenticate and issue JWT access token</td><td><span class="badge planned">Phase 1</span></td></tr>
+            <tr><td><code>GET /api/slots</code></td><td>List all parking slots and live availability</td><td><span class="badge planned">Phase 2</span></td></tr>
+            <tr><td><code>POST /api/reservations</code></td><td>Reserve an available slot (status → Occupied)</td><td><span class="badge planned">Phase 3</span></td></tr>
+            <tr><td><code>POST /api/reservations/{id}/release</code></td><td>Release active reservation (status → Available)</td><td><span class="badge planned">Phase 3</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Project Roadmap</h3>
+        <table>
+          <thead>
+            <tr><th>Phase</th><th>Milestone</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Phase 0</strong></td><td>Repository setup, agent rules, printable docs, 3-tier skeleton, Docker Compose</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><strong>Phase 1</strong></td><td>Authentication (Register, Login, JWT)</td><td><span class="badge planned">Next</span></td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>Live parking slot list &amp; zone filtering</td><td><span class="badge planned">Planned</span></td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>Reserve &amp; release workflow with optimistic concurrency</td><td><span class="badge planned">Planned</span></td></tr>
+            <tr><td><strong>Phase 4</strong></td><td>Admin slot management</td><td><span class="badge planned">Planned</span></td></tr>
+            <tr><td><strong>Phase 5</strong></td><td>Docker hardening &amp; final course presentation</td><td><span class="badge planned">Planned</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. Team -->
+      <section>
+        <h2><span class="num">6</span>Project Team</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Student ID</th>
+              <th>GitHub</th>
+              <th>Role</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ahmed Nasser</strong></td>
+              <td><code>202304446</code></td>
+              <td><code>@AhmedNasser-bug</code></td>
+              <td>Team Lead · Architecture &amp; Foundation</td>
+              <td><span class="badge done">Active</span></td>
+            </tr>
+            <tr>
+              <td><em>Teammate 2</em></td>
+              <td><em>TBD</em></td>
+              <td><em>TBD</em></td>
+              <td>Backend &amp; API</td>
+              <td><span class="badge open">Seat Open</span></td>
+            </tr>
+            <tr>
+              <td><em>Teammate 3</em></td>
+              <td><em>TBD</em></td>
+              <td><em>TBD</em></td>
+              <td>Frontend &amp; .NET MAUI</td>
+              <td><span class="badge open">Seat Open</span></td>
+            </tr>
+            <tr>
+              <td><em>Teammate 4</em></td>
+              <td><em>TBD</em></td>
+              <td><em>TBD</em></td>
+              <td>DevOps &amp; Testing</td>
+              <td><span class="badge open">Seat Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Mini Smart Parking Management System · Course Project Documentation</span>
+      <span>Repository: github.com/AhmedNasser-bug/mini-smart-parking</span>
+    </footer>
+  </article>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

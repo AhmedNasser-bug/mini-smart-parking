@@ -1,0 +1,121 @@
+/* SmartParking shared theme: used by both the MAUI app and the Web app. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0b1020;
+  --bg-2: #111832;
+  --card: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #e7ecf7;
+  --muted: #94a3b8;
+  --accent: #22d3ee;
+  --accent-2: #a78bfa;
+  --ok: #22c55e;
+  --bad: #ef4444;
+  --warn: #f59e0b;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(167, 139, 250, 0.12), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+a { color: var(--accent); text-decoration: none; }
+h1:focus { outline: none; }
+
+.shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(11, 16, 32, 0.7);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 1.1rem; }
+.brand b { color: var(--accent); }
+.logo {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  font-weight: 800; color: #0b1020;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.phase { font-size: .75rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+
+.content { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 40px); }
+.foot { text-align: center; color: var(--muted); font-size: .8rem; padding: 20px; border-top: 1px solid var(--border); }
+
+.hero { margin-bottom: 36px; }
+.eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .75rem; }
+.hero h1 {
+  font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.1; margin: 10px 0 12px; font-weight: 800;
+  background: linear-gradient(90deg, #fff, #c7d2fe 60%, var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { color: var(--muted); font-size: 1.05rem; max-width: 640px; }
+
+.grid-2 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.card-head h2 { font-size: 1.05rem; margin: 0; }
+
+.btn-ghost {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-size: .85rem;
+}
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-ghost:disabled { opacity: .5; cursor: progress; }
+
+.badge { font-size: .7rem; padding: 4px 10px; border-radius: 999px; background: rgba(167, 139, 250, .15); color: var(--accent-2); }
+
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tiers li { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .03); }
+.tiers small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+.dot.bad { background: var(--bad); box-shadow: 0 0 12px var(--bad); }
+.dot.wait { background: var(--warn); animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+
+.lot { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.slot {
+  aspect-ratio: 3 / 4; display: grid; place-items: center; border-radius: 10px;
+  font-weight: 700; font-size: .85rem; border: 1px dashed rgba(255, 255, 255, .15);
+}
+.slot.available { background: rgba(34, 197, 94, .12); color: #86efac; }
+.slot.occupied { background: rgba(239, 68, 68, .14); color: #fca5a5; }
+.legend { display: flex; gap: 18px; margin-top: 14px; color: var(--muted); font-size: .8rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.sw.available { background: var(--ok); }
+.sw.occupied { background: var(--bad); }
+
+/* Blazor framework UI */
+.valid.modified:not([type=checkbox]) { outline: 1px solid var(--ok); }
+.invalid { outline: 1px solid var(--bad); }
+.validation-message { color: var(--bad); }
+
+#blazor-error-ui {
+  color-scheme: light only;
+  background: lightyellow; color: #111;
+  bottom: 0; box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+  display: none; left: 0; padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+  position: fixed; width: 100%; z-index: 1000;
+}
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+
+.blazor-error-boundary { background: #b32121; padding: 1rem; color: white; }
+.blazor-error-boundary::after { content: "An error has occurred."; }

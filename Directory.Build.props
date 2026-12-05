@@ -1,0 +1,11 @@
+<Project>
+  <!-- Shared build settings for every project in the repository. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Authors>Ahmed Nasser and contributors</Authors>
+    <Product>Mini Smart Parking Management System</Product>
+  </PropertyGroup>
+</Project>
