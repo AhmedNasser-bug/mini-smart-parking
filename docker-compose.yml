@@ -30,7 +30,7 @@ services:
     environment:
       ConnectionStrings__Parking: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Database__AutoMigrate: "true"
-      JWT__Key: ${JWT__Key:-}
+      JWT__Key: ${JWT__Key:?set in .env}
       JWT__Issuer: ${JWT__Issuer:-SmartParking.Api}
     depends_on:
       db:

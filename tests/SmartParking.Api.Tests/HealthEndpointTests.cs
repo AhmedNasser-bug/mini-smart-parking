@@ -16,6 +16,7 @@ public class HealthEndpointTests(HealthEndpointTests.ApiFactory factory) : IClas
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:Parking", "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1");
             builder.UseSetting("Database:AutoMigrate", "false");
+            builder.UseSetting("JWT:Key", "test-only-signing-key-at-least-32-chars-long!");
         }
     }
 

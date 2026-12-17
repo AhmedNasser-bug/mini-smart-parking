@@ -1,19 +1,44 @@
+@using System.Text.Json
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject IAuthSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <div class="shell">
     <header class="topbar">
-        <a class="brand" href="">
-            <span class="logo">P</span>
-            <span>Smart<b>Parking</b></span>
-        </a>
-        <span class="phase">Phase 0</span>
+        <div class="topbar-left">
+            <a class="brand" href="">
+                <span class="logo">P</span>
+                <span>Smart<b>Parking</b></span>
+            </a>
+            <span class="phase">Phase 3 · Core App</span>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary navigation">
+            <a class="nav-link" href="">Parking Lot</a>
+            @if (Session.IsAuthenticated && Session.Current is not null)
+            {
+                <div class="user-pill" title="@Session.Current.Email">
+                    <span class="avatar">@Session.Current.FullName[0]</span>
+                    <span class="user-name">@Session.Current.FullName</span>
+                    <span class="role-tag">@Session.Current.Role</span>
+                </div>
+                <button type="button" class="btn-ghost" @onclick="SignOutAsync">Sign out</button>
+            }
+            else
+            {
+                <a class="btn-ghost" href="login">Sign in</a>
+                <a class="btn-primary" href="register">Register</a>
+            }
+        </nav>
     </header>
 
     <main class="content">
         @Body
     </main>
 
-    <footer class="foot">Mini Smart Parking · Three-tier .NET 10 · MAUI + Blazor + ASP.NET Core + PostgreSQL</footer>
+    <footer class="foot">Mini Smart Parking · Three-tier .NET 10 · MAUI + Blazor + ASP.NET Core + PostgreSQL 17</footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -21,3 +46,69 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private const string StorageKey = "smartparking.auth";
+    private bool _disposed;
+
+    protected override void OnInitialized()
+    {
+        Session.Changed += HandleSessionChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        try
+        {
+            var raw = await JS.InvokeAsync<string?>("sessionStorage.getItem", StorageKey);
+            if (!string.IsNullOrWhiteSpace(raw))
+            {
+                var restored = JsonSerializer.Deserialize<AuthUserSession>(raw);
+                if (restored is not null)
+                {
+                    Session.Restore(restored);
+                }
+            }
+        }
+        catch
+        {
+            // sessionStorage may be unavailable during SSR or non-browser hosts.
+        }
+    }
+
+    private void HandleSessionChanged()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task SignOutAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("sessionStorage.removeItem", StorageKey);
+        }
+        catch
+        {
+            // Ignore storage errors outside browser context.
+        }
+
+        Session.Clear();
+        Nav.NavigateTo("");
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Session.Changed -= HandleSessionChanged;
+    }
+}

@@ -1,0 +1,81 @@
+@page "/register"
+@using System.Text.Json
+@inject IParkingApiClient Api
+@inject IAuthSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Register · Smart Parking</PageTitle>
+
+<section class="auth-wrap">
+    <article class="card auth-card">
+        <span class="eyebrow">New Driver Account</span>
+        <h1>Create your account</h1>
+        <p class="auth-sub">Register to reserve an open parking bay in one click.</p>
+
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <div class="alert alert-error" role="alert">@_error</div>
+        }
+
+        <form class="form-stack" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+            <div class="field">
+                <label for="reg-name">Full name</label>
+                <input id="reg-name" type="text" autocomplete="name" placeholder="Ahmed Nasser" @bind="_fullName" required />
+            </div>
+
+            <div class="field">
+                <label for="reg-email">Email address</label>
+                <input id="reg-email" type="email" autocomplete="email" placeholder="ahmed@smartparking.dev" @bind="_email" required />
+            </div>
+
+            <div class="field">
+                <label for="reg-password">Password</label>
+                <input id="reg-password" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" @bind="_password" required />
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" disabled="@_submitting">
+                @(_submitting ? "Creating account…" : "Create account")
+            </button>
+        </form>
+
+        <p class="auth-foot">
+            Already registered? <a href="login">Sign in</a>
+        </p>
+    </article>
+</section>
+
+@code {
+    private const string StorageKey = "smartparking.auth";
+
+    private string _fullName = string.Empty;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _error;
+    private bool _submitting;
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _submitting = true;
+
+        var result = await Api.RegisterAsync(new RegisterRequest(_fullName, _email, _password));
+        if (result.Succeeded && Session.Current is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("sessionStorage.setItem", StorageKey, JsonSerializer.Serialize(Session.Current));
+            }
+            catch
+            {
+                // Non-fatal if browser storage is unavailable.
+            }
+
+            Nav.NavigateTo("");
+            return;
+        }
+
+        _error = result.ErrorMessage ?? "Registration failed.";
+        _submitting = false;
+    }
+}

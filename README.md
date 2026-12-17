@@ -12,6 +12,18 @@ A cross-platform, three-tier **.NET 10** course project for viewing available pa
 
 ---
 
+## First Screenshot & Docker Demo
+
+![Mini Smart Parking — Live Docker Web App](docs/screenshots/app-first-screenshot.png)
+
+- **Walkthrough Video (Docker Compose launch + live web app):** [`docs/screenshots/docker-app-demo.mp4`](docs/screenshots/docker-app-demo.mp4)
+- **Implemented Milestones (Phases 1–3):**
+  - **Phase 1 — Authentication:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` with PBKDF2-SHA256 password hashing and HS256 JWT Bearer tokens.
+  - **Phase 2 — Live Parking Slots:** `GET /api/slots` (with optional `?zone=` filtering) backed by PostgreSQL 17 and 12 seeded bays (`A1`–`A6`, `B1`–`B6`).
+  - **Phase 3 — Atomic Reserve & Release:** `GET /api/reservations/active`, `POST /api/reservations`, and `POST /api/reservations/{id}/release` enforcing single-active-reservation rules with transactions, PostgreSQL `xmin` concurrency tokens, and partial unique indexes.
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -88,7 +100,8 @@ dotnet build src/Presentation/SmartParking.Maui/SmartParking.Maui.csproj -f net1
 ├── SmartParking.slnx                 # Full solution (includes MAUI)
 ├── SmartParking.Server.slnf          # Server/CI filter (excludes MAUI)
 ├── docs/
-│   └── index.html                    # Printable visual documentation deliverable
+│   ├── index.html                    # Printable visual documentation deliverable
+│   └── screenshots/                  # First app screenshot and Docker walkthrough video
 ├── src/
 │   ├── Presentation/
 │   │   ├── SmartParking.UI/          # Shared Razor pages, layout, theme
@@ -103,7 +116,7 @@ dotnet build src/Presentation/SmartParking.Maui/SmartParking.Maui.csproj -f net1
 │   └── Shared/
 │       └── SmartParking.Contracts/   # Shared DTOs and enums
 └── tests/
-    ├── SmartParking.Api.Tests/       # In-memory API smoke tests
+    ├── SmartParking.Api.Tests/       # Integration and smoke tests
     └── SmartParking.ArchitectureTests/ # Enforces three-tier boundaries
 ```
 

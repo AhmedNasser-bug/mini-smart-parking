@@ -1,70 +1,395 @@
 @page "/"
+@implements IDisposable
 @inject IParkingApiClient Api
+@inject IAuthSession Session
 
 <PageTitle>Smart Parking</PageTitle>
 
-<section class="hero">
-    <span class="eyebrow">Mini Smart Parking Management System</span>
-    <h1>Find a spot. Reserve it. Release it.</h1>
-    <p class="lead">A cross-platform, three-tier .NET app. This build is the <strong>Phase&nbsp;0 foundation</strong>.</p>
+<section class="hero-compact">
+    <div>
+        <span class="eyebrow">Mini Smart Parking Management System</span>
+        <h1>Find a spot. Reserve it. Release it.</h1>
+        <p class="lead">Real-time bay availability backed by <strong>PostgreSQL 17</strong> with atomic reservations and optimistic concurrency.</p>
+    </div>
+    <div class="hero-actions">
+        <button type="button" class="btn-ghost" @onclick="LoadDashboardAsync" disabled="@_loading">
+            @(_loading ? "Syncing…" : "Refresh live data")
+        </button>
+    </div>
 </section>
 
-<section class="grid-2">
+<section class="kpi-grid" aria-label="Parking lot summary">
+    <article class="kpi-card">
+        <span class="kpi-label">Total Bays</span>
+        <strong class="kpi-value">@_allSlots.Count</strong>
+        <small class="kpi-sub">Zones A &amp; B</small>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Available Now</span>
+        <strong class="kpi-value ok">@AvailableCount</strong>
+        <small class="kpi-sub">Ready to reserve</small>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Occupied</span>
+        <strong class="kpi-value bad">@OccupiedCount</strong>
+        <small class="kpi-sub">Active drivers parked</small>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Three-Tier Stack</span>
+        <strong class="kpi-value @(AllTiersHealthy ? "accent" : "warn")">@HealthyTierCount/3</strong>
+        <small class="kpi-sub">@(AllTiersHealthy ? "All tiers healthy" : (_loading ? "Checking…" : "Degraded"))</small>
+    </article>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(_alertMessage))
+{
+    <div class="alert @(_alertIsError ? "alert-error" : "alert-ok")" role="status">
+        <span>@_alertMessage</span>
+        <button type="button" class="alert-close" @onclick="() => _alertMessage = null" aria-label="Dismiss notification">×</button>
+    </div>
+}
+
+@if (Session.IsAuthenticated && _activeReservation is not null)
+{
+    <section class="card spotlight-card" aria-label="Active reservation">
+        <div class="spotlight-main">
+            <div class="spotlight-code">@_activeReservation.SlotCode</div>
+            <div>
+                <div class="spotlight-badges">
+                    <span class="badge-live">Active Reservation</span>
+                    <span class="zone-chip">@ActiveSlotZone</span>
+                </div>
+                <h2>Spot @_activeReservation.SlotCode is reserved for @Session.Current?.FullName</h2>
+                <p class="spotlight-meta">Reserved at @_activeReservation.ReservedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'") · Reservation #@_activeReservation.Id</p>
+            </div>
+        </div>
+        <button type="button" class="btn-danger" @onclick="() => ReleaseAsync(_activeReservation.Id)" disabled="@_releasing">
+            @(_releasing ? "Releasing…" : "Release Spot")
+        </button>
+    </section>
+}
+else if (Session.IsAuthenticated)
+{
+    <section class="callout-bar">
+        <div>
+            <strong>Signed in as @Session.Current?.FullName</strong>
+            <span>Select any green <b>Available</b> bay below to lock your spot immediately.</span>
+        </div>
+    </section>
+}
+else
+{
+    <section class="callout-bar">
+        <div>
+            <strong>Driver Sign-In Required to Reserve</strong>
+            <span>Browse live bay availability below, or sign in to reserve and release a parking spot.</span>
+        </div>
+        <div class="callout-actions">
+            <a class="btn-ghost" href="login">Sign in</a>
+            <a class="btn-primary" href="register">Create account</a>
+        </div>
+    </section>
+}
+
+<section class="dashboard-grid">
     <article class="card">
         <header class="card-head">
-            <h2>System status</h2>
-            <button class="btn-ghost" @onclick="RefreshAsync" disabled="@_loading">@(_loading ? "Checking…" : "Refresh")</button>
+            <div>
+                <h2>Live Parking Lot</h2>
+                <small class="card-sub">Showing @FilteredSlots.Count of @_allSlots.Count bays</small>
+            </div>
+            <span class="badge-live">PostgreSQL 17 · Live</span>
+        </header>
+
+        <div class="filter-bar">
+            <div class="pill-group" role="group" aria-label="Filter by zone">
+                @foreach (var zone in ZoneOptions)
+                {
+                    <button type="button"
+                            class="filter-pill @(_zoneFilter == zone ? "active" : string.Empty)"
+                            @onclick="() => _zoneFilter = zone">
+                        @(zone == "ALL" ? "All Zones" : zone)
+                    </button>
+                }
+            </div>
+            <div class="pill-group" role="group" aria-label="Filter by status">
+                @foreach (var status in StatusOptions)
+                {
+                    <button type="button"
+                            class="filter-pill @(_statusFilter == status ? "active" : string.Empty)"
+                            @onclick="() => _statusFilter = status">
+                        @(status == "ALL" ? "All Statuses" : status)
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (_loading && _allSlots.Count == 0)
+        {
+            <div class="empty-state">Loading live parking bays…</div>
+        }
+        else if (FilteredSlots.Count == 0)
+        {
+            <div class="empty-state">No parking bays match the current filter.</div>
+        }
+        else
+        {
+            <div class="lot-live">
+                @foreach (var slot in FilteredSlots)
+                {
+                    var isMine = _activeReservation?.SlotId == slot.Id;
+                    var isAvailable = slot.Status == SlotStatus.Available;
+                    var isBusy = _busySlotId == slot.Id;
+                    var canClick = Session.IsAuthenticated && ((isAvailable && _activeReservation is null) || isMine) && !isBusy && !_releasing;
+                    var stateClass = isMine ? "mine" : isAvailable ? "available" : "occupied";
+
+                    <button type="button"
+                            class="slot-tile @stateClass"
+                            disabled="@(!canClick)"
+                            @onclick="() => HandleSlotClickAsync(slot)">
+                        <span class="slot-zone">@slot.Zone</span>
+                        <span class="slot-code">@slot.Code</span>
+                        <span class="slot-status">
+                            @if (isBusy)
+                            {
+                                @("Updating…")
+                            }
+                            else if (isMine)
+                            {
+                                @("Your Spot")
+                            }
+                            else if (isAvailable)
+                            {
+                                @("Available")
+                            }
+                            else
+                            {
+                                @("Occupied")
+                            }
+                        </span>
+                        <span class="slot-hint">
+                            @if (isMine)
+                            {
+                                @("Click to release")
+                            }
+                            else if (isAvailable && Session.IsAuthenticated && _activeReservation is null)
+                            {
+                                @("Click to reserve")
+                            }
+                            else if (isAvailable && Session.IsAuthenticated)
+                            {
+                                @("1 active max")
+                            }
+                            else if (isAvailable)
+                            {
+                                @("Sign in to book")
+                            }
+                            else
+                            {
+                                @("In use")
+                            }
+                        </span>
+                    </button>
+                }
+            </div>
+        }
+
+        <div class="legend">
+            <span><i class="sw available"></i>Available</span>
+            <span><i class="sw mine"></i>Your Spot</span>
+            <span><i class="sw occupied"></i>Occupied</span>
+        </div>
+    </article>
+
+    <article class="card status-card">
+        <header class="card-head">
+            <h2>System Status</h2>
+            <span class="badge @(AllTiersHealthy ? "badge-ok" : "")">@(AllTiersHealthy ? "3/3 Online" : "Checking")</span>
         </header>
 
         <ul class="tiers">
             <li>
                 <span class="dot ok"></span>
-                <div><strong>Presentation</strong><small>Blazor UI rendered</small></div>
+                <div>
+                    <strong>Tier 1 · Presentation</strong>
+                    <small>Shared Blazor UI (Web &amp; MAUI)</small>
+                </div>
             </li>
             <li>
                 <span class="dot @Css(_health is not null)"></span>
-                <div><strong>Business / API</strong><small>@(_health is null ? (_loading ? "…" : "Unreachable") : $"Healthy · v{_health.Version}")</small></div>
+                <div>
+                    <strong>Tier 2 · Business / API</strong>
+                    <small>@(_health is null ? (_loading ? "Checking…" : "Unreachable") : $"Healthy · v{_health.Version} · JWT Auth")</small>
+                </div>
             </li>
             <li>
                 <span class="dot @Css(_health?.Database == HealthDto.Healthy)"></span>
-                <div><strong>Database</strong><small>@(_health?.Database ?? (_loading ? "…" : "Unknown"))</small></div>
+                <div>
+                    <strong>Tier 3 · Database</strong>
+                    <small>@(_health?.Database == HealthDto.Healthy ? "Healthy · PostgreSQL 17" : (_health?.Database ?? (_loading ? "Checking…" : "Unknown")))</small>
+                </div>
             </li>
         </ul>
-    </article>
 
-    <article class="card">
-        <header class="card-head">
-            <h2>Parking lot preview</h2>
-            <span class="badge">Live data in Phase 2</span>
-        </header>
-        <div class="lot">
-            @foreach (var slotCode in DemoSlots)
-            {
-                <div class="slot @(DemoOccupied.Contains(slotCode) ? "occupied" : "available")">@slotCode</div>
-            }
-        </div>
-        <div class="legend">
-            <span><i class="sw available"></i>Available</span>
-            <span><i class="sw occupied"></i>Occupied</span>
+        <div class="rules-box">
+            <strong>Enforced Guarantees</strong>
+            <ul>
+                <li>Max 1 active reservation per driver</li>
+                <li>Atomic PostgreSQL transactions + <code>xmin</code> concurrency</li>
+                <li>Strict 3-tier isolation via Architecture Tests</li>
+            </ul>
         </div>
     </article>
 </section>
 
 @code {
-    private static readonly string[] DemoSlots = ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6"];
-    private static readonly HashSet<string> DemoOccupied = ["A2", "A5", "B3"];
+    private static readonly string[] ZoneOptions = ["ALL", "Zone A", "Zone B"];
+    private static readonly string[] StatusOptions = ["ALL", "Available", "Occupied"];
 
     private HealthDto? _health;
+    private IReadOnlyList<SlotDto> _allSlots = [];
+    private ReservationDto? _activeReservation;
+    private string _zoneFilter = "ALL";
+    private string _statusFilter = "ALL";
     private bool _loading = true;
+    private int? _busySlotId;
+    private bool _releasing;
+    private string? _alertMessage;
+    private bool _alertIsError;
+    private bool _disposed;
 
-    protected override async Task OnInitializedAsync() => await RefreshAsync();
+    private int AvailableCount => _allSlots.Count(s => s.Status == SlotStatus.Available);
+    private int OccupiedCount => _allSlots.Count(s => s.Status == SlotStatus.Occupied);
+    private bool AllTiersHealthy => _health is not null && _health.Database == HealthDto.Healthy;
+    private int HealthyTierCount => 1 + (_health is not null ? 1 : 0) + (_health?.Database == HealthDto.Healthy ? 1 : 0);
 
-    private async Task RefreshAsync()
+    private string ActiveSlotZone =>
+        _activeReservation is null
+            ? string.Empty
+            : _allSlots.FirstOrDefault(s => s.Id == _activeReservation.SlotId)?.Zone ?? "Parking Lot";
+
+    private IReadOnlyList<SlotDto> FilteredSlots =>
+        _allSlots
+            .Where(s => _zoneFilter == "ALL" || string.Equals(s.Zone, _zoneFilter, StringComparison.OrdinalIgnoreCase))
+            .Where(s => _statusFilter == "ALL" ||
+                        (_statusFilter == "Available" && s.Status == SlotStatus.Available) ||
+                        (_statusFilter == "Occupied" && s.Status == SlotStatus.Occupied))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += HandleSessionChanged;
+        await LoadDashboardAsync();
+    }
+
+    private void HandleSessionChanged()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            if (Session.IsAuthenticated)
+            {
+                _activeReservation = await Api.GetActiveReservationAsync();
+            }
+            else
+            {
+                _activeReservation = null;
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadDashboardAsync()
     {
         _loading = true;
-        _health = await Api.GetHealthAsync();
+
+        var healthTask = Api.GetHealthAsync();
+        var slotsTask = Api.GetSlotsAsync();
+        var reservationTask = Session.IsAuthenticated
+            ? Api.GetActiveReservationAsync()
+            : Task.FromResult<ReservationDto?>(null);
+
+        await Task.WhenAll(healthTask, slotsTask, reservationTask);
+
+        _health = await healthTask;
+        _allSlots = await slotsTask;
+        _activeReservation = await reservationTask;
         _loading = false;
     }
 
+    private async Task HandleSlotClickAsync(SlotDto slot)
+    {
+        if (!Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        if (_activeReservation?.SlotId == slot.Id)
+        {
+            await ReleaseAsync(_activeReservation.Id);
+            return;
+        }
+
+        if (slot.Status != SlotStatus.Available)
+        {
+            return;
+        }
+
+        _alertMessage = null;
+        _busySlotId = slot.Id;
+
+        var result = await Api.ReserveSlotAsync(slot.Id);
+        if (result.Succeeded && result.Data is not null)
+        {
+            _activeReservation = result.Data;
+            _alertIsError = false;
+            _alertMessage = $"Reserved bay {result.Data.SlotCode}. Your spot is locked in PostgreSQL.";
+        }
+        else
+        {
+            _alertIsError = true;
+            _alertMessage = result.ErrorMessage ?? "Could not reserve this slot.";
+        }
+
+        _busySlotId = null;
+        await LoadDashboardAsync();
+    }
+
+    private async Task ReleaseAsync(int reservationId)
+    {
+        _alertMessage = null;
+        _releasing = true;
+
+        var releasedCode = _activeReservation?.SlotCode;
+        var result = await Api.ReleaseReservationAsync(reservationId);
+        if (result.Succeeded)
+        {
+            _activeReservation = null;
+            _alertIsError = false;
+            _alertMessage = releasedCode is null
+                ? "Reservation released. Slot is now available."
+                : $"Released bay {releasedCode}. It is now available for other drivers.";
+        }
+        else
+        {
+            _alertIsError = true;
+            _alertMessage = result.ErrorMessage ?? "Could not release reservation.";
+        }
+
+        _releasing = false;
+        await LoadDashboardAsync();
+    }
+
     private string Css(bool ok) => _loading ? "wait" : ok ? "ok" : "bad";
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Session.Changed -= HandleSessionChanged;
+    }
 }
