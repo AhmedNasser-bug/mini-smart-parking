@@ -30,7 +30,14 @@ public sealed class ParkingDbContext(DbContextOptions<ParkingDbContext> options)
             e.Property(s => s.Zone).HasMaxLength(20).IsRequired();
             e.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
             // PostgreSQL system column xmin acts as the optimistic concurrency token.
-            e.Property(s => s.Version).IsRowVersion();
+            if (Database.IsNpgsql())
+            {
+                e.Property(s => s.Version).IsRowVersion();
+            }
+            else
+            {
+                e.Property(s => s.Version).IsConcurrencyToken();
+            }
             e.HasData(SeedSlots());
         });
 

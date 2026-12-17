@@ -467,7 +467,7 @@
     <div class="toolbar-left">
       <i data-lucide="car-front" style="width:18px;height:18px;color:#38bdf8;"></i>
       <span>Mini Smart Parking — Project Documentation</span>
-      <span class="pill">Phase 0 · Foundation</span>
+      <span class="pill">Phase 3 · Core App</span>
     </div>
     <button class="btn-print" onclick="window.print()">
       <i data-lucide="printer" style="width:15px;height:15px;"></i>
@@ -502,7 +502,7 @@
         </div>
         <div class="meta-item">
           <small>Status</small>
-          <strong>Phase 0 (Foundation)</strong>
+          <strong>Phase 3 (Core App Live)</strong>
         </div>
       </div>
     </header>
@@ -736,11 +736,13 @@ docker compose up -d --build
           <tbody>
             <tr><td><code>GET /health</code></td><td>Reports API and PostgreSQL connectivity</td><td><span class="badge done">Done</span></td></tr>
             <tr><td><code>GET /scalar</code></td><td>Interactive OpenAPI reference UI</td><td><span class="badge done">Done</span></td></tr>
-            <tr><td><code>POST /api/auth/register</code></td><td>Create a driver account</td><td><span class="badge planned">Phase 1</span></td></tr>
-            <tr><td><code>POST /api/auth/login</code></td><td>Authenticate and issue JWT access token</td><td><span class="badge planned">Phase 1</span></td></tr>
-            <tr><td><code>GET /api/slots</code></td><td>List all parking slots and live availability</td><td><span class="badge planned">Phase 2</span></td></tr>
-            <tr><td><code>POST /api/reservations</code></td><td>Reserve an available slot (status → Occupied)</td><td><span class="badge planned">Phase 3</span></td></tr>
-            <tr><td><code>POST /api/reservations/{id}/release</code></td><td>Release active reservation (status → Available)</td><td><span class="badge planned">Phase 3</span></td></tr>
+            <tr><td><code>POST /api/auth/register</code></td><td>Create a driver account and return JWT access token</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>POST /api/auth/login</code></td><td>Authenticate and issue JWT access token</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>GET /api/auth/me</code></td><td>Return authenticated driver profile</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>GET /api/slots</code></td><td>List all parking slots with optional zone filter</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>GET /api/reservations/active</code></td><td>Fetch the driver's active reservation, if any</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>POST /api/reservations</code></td><td>Reserve an available slot atomically (status → Occupied)</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><code>POST /api/reservations/{id}/release</code></td><td>Release active reservation (status → Available)</td><td><span class="badge done">Done</span></td></tr>
           </tbody>
         </table>
 
@@ -751,10 +753,10 @@ docker compose up -d --build
           </thead>
           <tbody>
             <tr><td><strong>Phase 0</strong></td><td>Repository setup, agent rules, printable docs, 3-tier skeleton, Docker Compose</td><td><span class="badge done">Done</span></td></tr>
-            <tr><td><strong>Phase 1</strong></td><td>Authentication (Register, Login, JWT)</td><td><span class="badge planned">Next</span></td></tr>
-            <tr><td><strong>Phase 2</strong></td><td>Live parking slot list &amp; zone filtering</td><td><span class="badge planned">Planned</span></td></tr>
-            <tr><td><strong>Phase 3</strong></td><td>Reserve &amp; release workflow with optimistic concurrency</td><td><span class="badge planned">Planned</span></td></tr>
-            <tr><td><strong>Phase 4</strong></td><td>Admin slot management</td><td><span class="badge planned">Planned</span></td></tr>
+            <tr><td><strong>Phase 1</strong></td><td>Authentication (Register, Login, Profile, JWT)</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>Live parking slot list &amp; zone filtering</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>Reserve &amp; release workflow with optimistic concurrency</td><td><span class="badge done">Done</span></td></tr>
+            <tr><td><strong>Phase 4</strong></td><td>Admin slot management</td><td><span class="badge planned">Next</span></td></tr>
             <tr><td><strong>Phase 5</strong></td><td>Docker hardening &amp; final course presentation</td><td><span class="badge planned">Planned</span></td></tr>
           </tbody>
         </table>

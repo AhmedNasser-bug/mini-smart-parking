@@ -13,7 +13,8 @@ COPY src/Shared/ src/Shared/
 COPY src/Presentation/SmartParking.ApiClient/ src/Presentation/SmartParking.ApiClient/
 COPY src/Presentation/SmartParking.UI/ src/Presentation/SmartParking.UI/
 COPY src/Presentation/SmartParking.Web/ src/Presentation/SmartParking.Web/
-RUN dotnet publish src/Presentation/SmartParking.Web/SmartParking.Web.csproj -c Release -o /app --no-restore
+# Omit --no-restore so .NET 10 Razor SDK includes _framework/blazor.web.js once .razor files are present.
+RUN dotnet publish src/Presentation/SmartParking.Web/SmartParking.Web.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*

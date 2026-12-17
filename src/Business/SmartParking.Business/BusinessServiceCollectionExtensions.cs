@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using SmartParking.Business.Options;
+using SmartParking.Business.Security;
 using SmartParking.Business.Services;
 using SmartParking.Data;
 
@@ -10,10 +12,17 @@ public static class BusinessServiceCollectionExtensions
     /// Registers business services and, behind them, the data layer.
     /// The API calls only this method, so it never touches SmartParking.Data directly.
     /// </summary>
-    public static IServiceCollection AddParkingBusiness(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddParkingBusiness(
+        this IServiceCollection services,
+        string connectionString,
+        JwtOptions? jwtOptions = null)
     {
         services.AddParkingData(connectionString);
+        services.AddSingleton(jwtOptions ?? new JwtOptions());
+        services.AddSingleton<IPasswordHashService, Pbkdf2PasswordHashService>();
         services.AddScoped<ISystemStatusService, SystemStatusService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IParkingService, ParkingService>();
         return services;
     }
 

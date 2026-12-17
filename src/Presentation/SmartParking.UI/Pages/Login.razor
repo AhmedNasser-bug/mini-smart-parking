@@ -1,0 +1,75 @@
+@page "/login"
+@using System.Text.Json
+@inject IParkingApiClient Api
+@inject IAuthSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Sign in · Smart Parking</PageTitle>
+
+<section class="auth-wrap">
+    <article class="card auth-card">
+        <span class="eyebrow">Driver Access</span>
+        <h1>Sign in to Smart Parking</h1>
+        <p class="auth-sub">Access live bay availability and manage your active reservation.</p>
+
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <div class="alert alert-error" role="alert">@_error</div>
+        }
+
+        <form class="form-stack" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+            <div class="field">
+                <label for="login-email">Email address</label>
+                <input id="login-email" type="email" autocomplete="email" placeholder="driver@smartparking.dev" @bind="_email" required />
+            </div>
+
+            <div class="field">
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" @bind="_password" required />
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" disabled="@_submitting">
+                @(_submitting ? "Signing in…" : "Sign in")
+            </button>
+        </form>
+
+        <p class="auth-foot">
+            New driver? <a href="register">Create an account</a>
+        </p>
+    </article>
+</section>
+
+@code {
+    private const string StorageKey = "smartparking.auth";
+
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string? _error;
+    private bool _submitting;
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        _submitting = true;
+
+        var result = await Api.LoginAsync(new LoginRequest(_email, _password));
+        if (result.Succeeded && Session.Current is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("sessionStorage.setItem", StorageKey, JsonSerializer.Serialize(Session.Current));
+            }
+            catch
+            {
+                // Non-fatal if browser storage is unavailable.
+            }
+
+            Nav.NavigateTo("");
+            return;
+        }
+
+        _error = result.ErrorMessage ?? "Invalid email or password.";
+        _submitting = false;
+    }
+}
